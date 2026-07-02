@@ -1,0 +1,131 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * DaisyUI: com drawer aberto aplica `html:has(.drawer-toggle:checked) { overflow-y: hidden; scrollbar-gutter: stable }`.
+ * Em cadeia com `overflow-hidden` no body/html da app, o `drawer-side` (fixed) ficava cortado — “faixa” ao abrir o hamburger.
+ * O scroll real continua em `.drawer-content`; não precisamos de trancar o html da mesma forma.
+ */
+html:has(#main-drawer:checked) {
+  overflow-y: auto !important;
+  scrollbar-gutter: auto !important;
+}
+
+/* Retrofuturistic Effects */
+@layer base {
+  body {
+    background-color: #121212;
+  }
+  
+  /* Slightly rounded corners */
+  * {
+    border-radius: 4px !important;
+  }
+  
+  .rounded-box, .rounded-lg, .rounded-full, .rounded-btn {
+    border-radius: 4px !important;
+  }
+}
+
+/* Custom scrollbar for retro feel */
+@layer utilities {
+  .scrollbar-retro::-webkit-scrollbar {
+    width: 8px;
+  }
+  
+  .scrollbar-retro::-webkit-scrollbar-track {
+    background: #1a1a1a;
+    border: 1px solid #6a8a7a;
+  }
+  
+  .scrollbar-retro::-webkit-scrollbar-thumb {
+    background: #6a8a7a;
+    border-radius: 4px;
+  }
+  
+  .scrollbar-retro::-webkit-scrollbar-thumb:hover {
+    background: #6a8a7a;
+  }
+}
+
+/* Retro terminal text effects */
+@layer components {
+  .text-terminal {
+    font-family: 'Courier New', Courier, monospace;
+  }
+  
+  .text-retro {
+    font-family: 'Arial Black', Arial, sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  
+  .border-retro {
+    border: 2px solid #6a8a7a;
+    border-radius: 4px;
+  }
+  
+  .border-retro-cyan {
+    border: 2px solid #7a8a9a;
+    border-radius: 4px;
+  }
+  
+  .card-retro {
+    background: linear-gradient(135deg, #121212 0%, #1a1a1a 100%);
+    border: 2px solid #6a8a7a;
+    border-radius: 4px;
+  }
+  
+  .btn-retro {
+    background: linear-gradient(135deg, #6a8a7a 0%, #5a7a6a 100%);
+    color: #121212;
+    font-family: 'Courier New', Courier, monospace;
+    font-weight: bold;
+    text-transform: uppercase;
+    border: 2px solid #6a8a7a;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+  }
+  
+  .btn-retro:hover {
+    background: linear-gradient(135deg, #7a8a9a 0%, #6a7a8a 100%);
+    border-color: #7a8a9a;
+  }
+  
+  .btn-retro-outline {
+    background: transparent;
+    color: #6a8a7a;
+    font-family: 'Courier New', Courier, monospace;
+    font-weight: bold;
+    text-transform: uppercase;
+    border: 2px solid #6a8a7a;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+  }
+  
+  .btn-retro-outline:hover {
+    background: rgba(106, 138, 122, 0.1);
+  }
+  
+  .input-retro {
+    background: #121212;
+    border: 2px solid #6a8a7a;
+    border-radius: 4px;
+    color: #6a8a7a;
+    font-family: 'Courier New', Courier, monospace;
+  }
+  
+  .input-retro:focus {
+    outline: none;
+    border-color: #7a8a9a;
+  }
+  
+  .input-retro::placeholder {
+    color: rgba(106, 138, 122, 0.4);
+  }
+  
+  #appVersion, #appVersionDesktop {
+    display: none;
+  }
+}

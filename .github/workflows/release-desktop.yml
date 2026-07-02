@@ -1,0 +1,41 @@
+# Build Windows (NSIS) e artefactos para Release manual ou publish automático.
+# Disparo: tag v* ou manual (workflow_dispatch).
+
+name: Release desktop (Windows)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install and build installer
+        run: |
+          npm ci
+          npm run build
+
+      - name: Upload installer and update metadata
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: |
+            dist/*.exe
+            dist/latest.yml
+            dist/*.blockmap
+          if-no-files-found: error

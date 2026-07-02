@@ -1,0 +1,11 @@
+node_modules/
+dist/
+# Certificados de assinatura — nunca commitar
+certs/
+*.pfx
+# Seriais em claro gerados pelo script — não publicar
+scripts/license-serials-PRIVATE.txt
+# Cache/browsers baixados pelo puppeteer no projeto
+browsers/
+build/chrome-win64/
+build/linux-*/

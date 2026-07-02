@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="marathon" class="h-screen overflow-hidden">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prévia — Disparador de Mensagem</title>
+  <script>
+    // Limpar localStorage para evitar conflitos com versão anterior
+    try {
+      localStorage.removeItem('mensagemSistema_uiTheme');
+      localStorage.removeItem('mensagemSistema_whatsNewDismissedFor');
+    } catch (e) {}
+    document.documentElement.setAttribute('data-theme', 'marathon');
+  </script>
+  <script src="../node_modules/xlsx/dist/xlsx.full.min.js"></script>
+  <link rel="stylesheet" href="styles/built.css">
+</head>
+<body class="h-screen min-h-0 max-h-screen bg-base-300 flex flex-col overflow-hidden font-terminal text-primary scrollbar-retro">
+  <div id="msMainAppRoot" class="flex min-h-0 min-w-0 flex-1 flex-col w-full">
+  <header
+    id="electronTitlebar"
+    class="ms-electron-titlebar hidden h-8 shrink-0 items-center justify-between border-b border-base-300 bg-base-200 text-base-content"
+  >
+    <div class="flex min-w-0 flex-1 px-3" style="-webkit-app-region: drag" data-titlebar-drag></div>
+    <div class="flex shrink-0 items-stretch" style="-webkit-app-region: no-drag">
+      <button type="button" id="titlebarMin" class="ms-titlebar-btn flex h-8 w-8 items-center justify-center text-base-content/70 hover:text-base-content" title="Minimizar" aria-label="Minimizar">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" d="M5 12h14" /></svg>
+      </button>
+      <button type="button" id="titlebarMax" class="ms-titlebar-btn flex h-8 w-8 items-center justify-center text-base-content/70 hover:text-base-content" title="Maximizar" aria-label="Maximizar">
+        <span id="titlebarMaxIcon" class="inline-flex items-center justify-center" aria-hidden="true"></span>
+      </button>
+      <button type="button" id="titlebarClose" class="ms-titlebar-btn flex h-8 w-8 items-center justify-center text-base-content/70 hover:text-error" title="Fechar" aria-label="Fechar">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+  </header>
+  <div class="flex min-h-0 min-w-0 flex-1 flex-col w-full">
+    <div class="drawer h-full min-h-0 w-full">
+    <input id="main-drawer" type="checkbox" class="drawer-toggle" />
+    <div class="drawer-content flex h-full min-h-0 flex-col overflow-y-auto overscroll-contain p-4 lg:p-6">
+      <div class="flex items-center justify-between mb-4 gap-2 border-b border-base-content/10 pb-3 lg:mb-5 lg:pb-4">
+        <label
+          id="btnDrawerToggle"
+          for="main-drawer"
+          class="btn btn-ghost btn-square btn-sm drawer-button shrink-0"
+          aria-expanded="false"
+          aria-controls="app-sidebar"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+          <span class="sr-only">Abrir ou fechar menu lateral</span>
+        </label>
+        <span id="appVersion" class="badge badge-ghost shrink-0"></span>
+      </div>
+
+      <div role="alert" class="alert alert-warning mb-4">
+        <span><strong>Prévia no navegador</strong> — Só layout e simulação. Para WhatsApp real e envio, use o <strong>aplicativo instalado</strong>.</span>
+      </div>
+
+      <section id="panel-connection" class="panel-section hidden bg-base-200 border-retro rounded-box p-4 sm:p-6 space-y-4">
+        <div>
+          <h2 class="text-lg font-semibold mb-1 text-retro">Sincronização</h2>
+          <p class="text-sm text-base-content/80 max-w-2xl">Prévia: ligação simulada. No app instalado vincule seu dispositivo.</p>
+        </div>
+        <div role="status" id="connectionSummary" class="badge badge-ghost badge-lg gap-2">Carregando estado…</div>
+        <div id="waSessionsRoot" class="space-y-3">
+          <div class="card card-retro" data-session-id="session-1">
+            <div class="card-body p-4 gap-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-semibold text-retro">Dispositivo</span>
+                <span class="badge badge-error wa-session-status" data-connected="0">Offline</span>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" class="btn btn-retro btn-sm wa-btn-connect">Vincular (simulado)</button>
+                <button type="button" class="btn btn-retro-outline btn-sm wa-btn-disconnect hidden">Desvincular</button>
+              </div>
+              <div class="wa-qr-zone min-h-[120px] flex items-center justify-center bg-base-200 rounded-lg p-3 text-center text-sm text-base-content/80 border-retro">
+                <p class="wa-qr-placeholder">Na prévia a ligação é instantânea (sem QR real).</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="panel-list" class="panel-section bg-base-200 border-retro rounded-box p-4 sm:p-6 space-y-4">
+        <div class="card card-retro">
+          <div class="card-body p-4 sm:p-5 space-y-3">
+            <div class="form-control">
+              <label class="label py-1">
+                <span class="label-text text-xs font-medium">Mensagem para todos os contatos</span>
+                <span class="label-text-alt text-xs text-base-content/60">será enviada para todos</span>
+              </label>
+              <textarea id="globalMessage" rows="4" class="textarea textarea-sm w-full input-retro" placeholder="Digite a mensagem que será enviada para todos os contatos da lista..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="card card-retro">
+          <div class="card-body p-4 sm:p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="recipientRowCount" class="badge badge-ghost">0 linhas</span>
+                <span class="badge badge-outline">Modo prévia</span>
+              </div>
+              <div class="flex flex-wrap items-end gap-2">
+                <fieldset class="fieldset">
+                  <legend class="fieldset-legend text-xs">Importar arquivo</legend>
+                  <input type="file" id="fileCsv" accept=".csv,.txt,.xlsx" class="file-input file-input-sm file-input-primary w-full max-w-xs input-retro" />
+                </fieldset>
+                <button type="button" id="btnAddRow" class="btn btn-retro-outline btn-sm">Novo registro</button>
+                <button type="button" id="btnDownloadExample" class="btn btn-retro-outline btn-sm" title="Baixar CSV de exemplo">Baixar exemplo</button>
+              </div>
+            </div>
+            <div id="tableScrollWrap" class="overflow-x-auto overflow-y-auto max-h-64 lg:max-h-96 rounded-lg border border-base-300 transition-[max-height] duration-200">
+              <table id="recipientsTable" class="table table-zebra table-sm hidden w-full">
+                <thead class="sticky top-0 bg-base-300 z-10">
+                  <tr>
+                    <th scope="col" class="w-12">#</th>
+                    <th scope="col">Contato</th>
+                    <th scope="col" class="w-24"><span class="sr-only">Ações</span></th>
+                  </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+              </table>
+              <div id="tableEmptyState" class="flex flex-col items-center justify-center py-10 px-4 text-center bg-base-200/40">
+                <p class="font-medium text-base-content">Nenhum contato</p>
+                <p class="text-sm text-base-content/80 mt-1 max-w-md">Importe um arquivo CSV/XLSX ou use <strong>Novo registro</strong>.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card card-retro">
+          <div class="card-body p-4 sm:p-5">
+            <h3 class="text-md font-semibold mb-3 text-base-content text-retro">Parâmetros de execução</h3>
+            <p class="text-xs text-base-content/80 mb-4">Intervalos, lotes e simulação de digitação (simulado na prévia).</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div class="form-control">
+              <label class="label py-1"><span class="label-text text-xs">Atraso mín. entre msgs (s)</span></label>
+              <input type="number" id="delayMin" min="5" value="25" class="input input-retro input-sm w-full max-w-[140px]" />
+            </div>
+            <div class="form-control">
+              <label class="label py-1"><span class="label-text text-xs">Atraso máx. entre msgs (s)</span></label>
+              <input type="number" id="delayMax" min="5" value="45" class="input input-retro input-sm w-full max-w-[140px]" />
+            </div>
+            <div class="form-control">
+              <label class="label py-1"><span class="label-text text-xs">Lote: enviar de X em X (0 = sem pausa extra)</span></label>
+              <input type="number" id="batchSize" min="0" value="10" class="input input-retro input-sm w-full max-w-[140px]" />
+            </div>
+            <div class="form-control">
+              <label class="label py-1"><span class="label-text text-xs">Pausa entre lotes (s)</span></label>
+              <input type="number" id="batchPauseSeconds" min="0" value="120" class="input input-retro input-sm w-full max-w-[140px]" />
+            </div>
+            <div class="form-control sm:col-span-2">
+              <label class="cursor-pointer label justify-start gap-3 py-1">
+                <input type="checkbox" id="simulateTyping" class="checkbox checkbox-primary checkbox-sm" checked />
+                <span class="label-text">Simular digitação antes de enviar</span>
+              </label>
+            </div>
+            <div class="form-control">
+              <label class="label py-1"><span class="label-text text-xs">Duração "digitando" (ms)</span></label>
+              <input type="number" id="typingDurationMs" min="500" value="3000" step="100" class="input input-retro input-sm w-full max-w-[140px]" />
+            </div>
+            <div class="form-control">
+              <label class="label py-1"><span class="label-text text-xs">DDD / código do país</span></label>
+              <input type="text" id="defaultDdd" value="55" class="input input-retro input-sm w-full max-w-[140px]" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card card-retro">
+          <div class="card-body p-4 sm:p-5">
+            <h3 class="text-md font-semibold mb-3 text-base-content text-retro">Executar</h3>
+          <div class="alert alert-info alert-soft text-sm py-3 mb-4 border-retro">
+            <span>Prévia: simulação local. Operações em massa podem ser limitadas.</span>
+          </div>
+          <div class="flex flex-wrap gap-2 mb-3">
+            <button type="button" id="btnStart" class="btn btn-retro">Iniciar tudo</button>
+            <button type="button" id="btnNextBatch" class="btn btn-retro-outline">Próximo lote</button>
+            <button type="button" id="btnStop" class="btn btn-retro-outline hidden">Interromper</button>
+          </div>
+          <progress id="progressEl" class="progress progress-primary w-full h-3 hidden" value="0" max="100"></progress>
+          <p id="progressText" class="text-sm mt-2 min-h-[1.25rem] opacity-80"></p>
+          <div id="log" class="bg-base-300 rounded-lg p-3 max-h-40 overflow-y-auto font-mono text-xs mt-3 border-retro scrollbar-retro"></div>
+          <button type="button" id="btnSaveConfig" class="btn btn-retro-outline btn-sm mt-4">Gravar parâmetros</button>
+          <p id="autosaveHint" class="text-xs text-success min-h-[1rem] mt-2 transition-opacity duration-300 opacity-0"></p>
+          <p class="text-xs text-base-content/70 mt-1 max-w-xl">Na prévia o “guardar” é simulado. No app Electron, as opções vão para <code class="text-[10px]">settings.json</code> na pasta de dados do programa, com guardado automático ao editar.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="panel-license" class="panel-section hidden bg-base-200 border-retro rounded-box p-4 sm:p-6 space-y-4">
+        <h2 class="text-lg font-semibold text-retro">Autorização</h2>
+        <p class="text-sm opacity-80 max-w-2xl">Espelho do painel do app. Na prévia, qualquer chave com <strong>8+ caracteres</strong> simula a ativação. No instalador real, só as chaves geradas por ti são aceites.</p>
+        <div id="licenseStatusBadge" class="badge badge-lg badge-ghost">A carregar…</div>
+        <p id="licenseActivatedAtLine" class="text-sm opacity-70 hidden"></p>
+        <fieldset class="fieldset max-w-xl">
+          <legend class="fieldset-legend text-xs">Serial</legend>
+          <input type="text" id="licenseSerialInput" class="input input-retro w-full font-mono text-sm" placeholder="MS-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" />
+        </fieldset>
+        <button type="button" id="btnActivateLicense" class="btn btn-retro btn-sm">Validar chave</button>
+        <p id="licenseFormMessage" class="text-sm min-h-[1.25rem]"></p>
+        <div role="note" class="alert alert-warning alert-soft text-sm border-retro">
+          <span>Prévia: sem Electron, o estado da licença repõe-se ao recarregar a página.</span>
+        </div>
+      </section>
+    </div>
+    <div class="drawer-side z-40">
+      <label for="main-drawer" aria-label="Fechar menu" class="drawer-overlay"></label>
+      <aside id="app-sidebar" class="bg-base-200 min-h-full w-72 p-4 border-r border-retro flex flex-col">
+        <div class="mb-6">
+          <h1 class="text-xl font-semibold text-primary text-retro">Disparador de Mensagem</h1>
+          <p class="text-xs opacity-70">Sistema de operações em massa</p>
+        </div>
+        <ul class="menu gap-1">
+          <li>
+            <button type="button" id="nav-list" class="nav-btn btn btn-retro justify-start btn-sm gap-2" data-panel="panel-list">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0 opacity-90" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+              Lista e operações
+            </button>
+          </li>
+          <li>
+            <button type="button" id="nav-connection" class="nav-btn btn btn-retro-outline justify-start btn-sm gap-2" data-panel="panel-connection">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0 opacity-80" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"/></svg>
+              Sincronização
+            </button>
+          </li>
+          <li>
+            <button type="button" id="nav-license" class="nav-btn btn btn-retro-outline justify-start btn-sm gap-2" data-panel="panel-license">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0 opacity-80" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+              Autorização
+            </button>
+          </li>
+        </ul>
+        <div class="mt-auto pt-6 flex flex-col gap-3">
+          <span id="appVersionDesktop" class="badge badge-ghost w-full justify-center"></span>
+        </div>
+      </aside>
+    </div>
+    </div>
+  </div>
+
+  <div id="toastHost" class="toast toast-top toast-end z-[1000] w-80 sm:w-96 gap-2 pointer-events-none" aria-live="polite"></div>
+  </div>
+
+
+  <script src="preview-mock-api.js"></script>
+  <script src="js/shared-ui.js"></script>
+  <script src="js/ms-ui-shared.js"></script>
+  <script src="preview.js"></script>
+</body>
+</html>

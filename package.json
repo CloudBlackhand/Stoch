@@ -1,0 +1,104 @@
+{
+  "name": "mensagem-sistema",
+  "version": "1.0.0",
+  "description": "Sistema de envio de mensagens com anexo (ex.: PDF), desktop Windows com WhatsApp",
+  "main": "app/main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:icons": "node scripts/build-app-icon.js",
+    "build:signed": "npm run build",
+    "build": "npm run verify:update-repo && npm run build:icons && npm run build:preview-css && npm run build:wppconnect && electron-builder",
+    "build:wppconnect": "cd WppConnect && npm run build",
+    "verify:update-repo": "node scripts/verify-update-repo.js",
+    "build:preview-css": "tailwindcss -i ./app/renderer/styles/input.css -o ./app/renderer/styles/built.css --minify",
+    "watch:preview-css": "tailwindcss -i ./app/renderer/styles/input.css -o ./app/renderer/styles/built.css --watch",
+    "gen:license-serials": "node scripts/generate-license-serials.js",
+    "postinstall": "cd WppConnect && npm install && npm run build"
+  },
+  "author": "",
+  "homepage": "https://github.com/CloudBlackhand/MS",
+  "license": "MIT",
+  "devDependencies": {
+    "autoprefixer": "^10.4.27",
+    "daisyui": "^4.12.24",
+    "electron": "^28.0.0",
+    "electron-builder": "^24.9.1",
+    "png-to-ico": "^2.1.8",
+    "postcss": "^8.5.8",
+    "sharp": "^0.33.5",
+    "tailwindcss": "^3.4.19"
+  },
+  "dependencies": {
+    "@wppconnect-team/wppconnect": "file:./WppConnect",
+    "electron-updater": "^6.3.9",
+    "xlsx": "^0.18.5"
+  },
+  "build": {
+    "appId": "com.mensagemsistema.app",
+    "productName": "Disparador de Mensagem",
+    "icon": "build/icon.ico",
+    "publish": {
+      "provider": "github",
+      "owner": "CloudBlackhand",
+      "repo": "MS"
+    },
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "app/**/*",
+      "node_modules/**/*",
+      "WppConnect/dist/**/*",
+      "WppConnect/src/lib/**/*"
+    ],
+    "extraResources": [],
+    "asarUnpack": [
+      "node_modules/@wppconnect-team/wppconnect/**/*",
+      "node_modules/puppeteer/**/*",
+      "node_modules/puppeteer-extra/**/*",
+      "node_modules/puppeteer-extra-plugin-stealth/**/*",
+      "node_modules/puppeteer-extra-plugin-user-data-dir/**/*",
+      "node_modules/puppeteer-extra-plugin-user-preferences/**/*",
+      "node_modules/@wppconnect/wa-js/**/*",
+      "node_modules/@wppconnect/wa-version/**/*",
+      "node_modules/chrome-launcher/**/*"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "signDlls": false,
+      "signAndEditExecutable": false,
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "linux": {
+      "icon": "app/assets/icon.png",
+      "target": [
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "category": "Office",
+      "maintainer": "Stochos",
+      "vendor": "Stochos"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Disparador de Mensagem",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico"
+    }
+  }
+}
